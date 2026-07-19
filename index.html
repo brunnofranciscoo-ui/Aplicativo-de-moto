@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Contador de Corridas - Moto Uber</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        body {
+            background: linear-gradient(145deg, #0b0f1a, #1a1f2e);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 16px;
+        }
+        .card {
+            background: #232838;
+            border-radius: 32px;
+            padding: 24px 20px 32px;
+            max-width: 450px;
+            width: 100%;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.7);
+            color: #f0f2f8;
+            border: 1px solid #3b4255;
+        }
+        h1 {
+            font-size: 22px;
+            font-weight: 700;
+            text-align: center;
+            letter-spacing: 1px;
+            color: #ffb74d;
+            margin-bottom: 4px;
+        }
+        .sub {
+            text-align: center;
+            font-size: 13px;
+            color: #8d94b0;
+            border-bottom: 1px solid #323a4e;
+            padding-bottom: 14px;
+            margin-bottom: 18px;
+        }
+        .display {
+            background: #0e121e;
+            border-radius: 20px;
+            padding: 14px 12px;
+            margin-bottom: 16px;
+            border: 1px solid #3f485f;
+            text-align: center;
+        }
+        .display .label {
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: #8892b0;
+        }
+        .display .numero {
+            font-size: 52px;
+            font-weight: 800;
+            color: #ffb74d;
+            line-height: 1.2;
+            text-shadow: 0 0 12px rgba(255, 183, 77, 0.3);
+        }
+        .linha-info {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            margin: 12px 0 10px;
+        }
+        .info-box {
+            background: #181f2b;
+            border-radius: 16px;
+            padding: 10px 6px;
+            flex: 1;
+            text-align: center;
+            border: 1px solid #2f384b;
+        }
+        .info-box .valor {
+            font-size: 19px;
+            font-weight: 700;
+            color: #8fcbff;
+        }
+        .info-box .rotulo {
+            font-size: 10px;
+            color: #7a84a0;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+        .info-box.destaque .valor { color: #6fcf97; }
+        .info-box.destaque2 .valor { color: #f28b82; }
+
+        .area-add {
+            display: flex;
+            gap: 10px;
+            margin: 14px 0 8px;
+            align-items: center;
+        }
+        .area-add input {
+            flex: 1;
+            padding: 14px 12px;
+            border-radius: 60px;
+            border: 1px solid #47506a;
+            background: #0e121e;
+            color: #fff;
+            font-size: 20px;
+            font-weight: 700;
+            text-align: center;
+            outline: none;
+            min-width: 0;
+        }
+        .area-add input:focus {
+            border-color: #ffb74d;
+            box-shadow: 0 0 12px rgba(255, 183, 77, 0.2);
+        }
+        .area-add input::placeholder {
+            color: #4a5370;
+            font-weight: 400;
+            font-size: 14px;
+        }
+        .area-add button {
+            padding: 14px 22px;
+            border: none;
+            border-radius: 60px;
+            font-weight: 700;
+            font-size: 18px;
+            background: #ffb74d;
+            color: #1a1f2e;
+            border-color: #ffa726;
+            box-shadow: 0 6px 0 #b87a2e;
+            cursor: pointer;
+            transition: all 0.1s;
+            white-space: nowrap;
+            border: 1px solid #ffa726;
+        }
+        .area-add button:active {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 #b87a2e;
+        }
+
+        .botoes-sec {
+            display: flex;
+            gap: 10px;
+            margin: 6px 0 12px;
+        }
+        .botoes-sec button {
+            flex: 1;
+            padding: 12px 0;
+            border: none;
+            border-radius: 60px;
+            font-weight: 600;
+            font-size: 14px;
+            background: #2f3a51;
+            color: #d0d6e8;
+            transition: all 0.1s;
+            cursor: pointer;
+            box-shadow: 0 4px 0 #141a24;
+            border: 1px solid #47506a;
+        }
+        .botoes-sec button:active {
+            transform: translateY(3px);
+            box-shadow: 0 1px 0 #141a24;
+        }
+        .botoes-sec .btn-reset {
+            background: #3d2c3a;
+            color: #f0c0c0;
+            border-color: #5a3f4a;
+            box-shadow: 0 4px 0 #241c24;
+        }
+        .botoes-sec .btn-undo {
+            background: #2c3848;
+            border-color: #3f4a60;
+        }
+
+        .meta-box {
+            background: #1c2332;
+            border-radius: 16px;
+            padding: 12px 14px;
+            margin: 12px 0 6px;
+            border-left: 6px solid #ffb74d;
+        }
+        .meta-box .meta-titulo {
+            font-size: 12px;
+            color: #9aa3c0;
+        }
+        .meta-box .meta-valor {
+            font-size: 20px;
+            font-weight: 700;
+            color: #ffb74d;
+        }
+        .meta-box .detalhe {
+            font-size: 14px;
+            color: #bcc3dd;
+            margin-top: 3px;
+        }
+
+        .aviso {
+            font-size: 13px;
+            color: #7f89a5;
+            text-align: center;
+            margin-top: 14px;
+            border-top: 1px solid #2d3649;
+            padding-top: 14px;
+            line-height: 1.5;
+        }
+        .fixo-bottom {
+            margin-top: 6px;
+            font-size: 11px;
+            color: #5a6480;
+            text-align: center;
+        }
+        .total-corridas {
+            font-size: 13px;
+            color: #8892b0;
+            text-align: center;
+            margin-bottom: 4px;
+        }
+        @media (max-width: 400px) {
+            .display .numero { font-size: 40px; }
+            .info-box .valor { font-size: 16px; }
+            .area-add input { font-size: 16px; padding: 12px 8px; }
+            .area-add button { padding: 12px 14px; font-size: 15px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="card" id="app">
+    <h1>🏍️ Moto Uber</h1>
+    <div class="sub">📊 Contador com valor por corrida • 12:00 – 19:00</div>
+
+    <!-- CONTADOR -->
+    <div class="display">
+        <div class="label">Corridas realizadas</div>
+        <div class="numero" id="contadorDisplay">0</div>
+    </div>
+
+    <!-- INFOS -->
+    <div class="linha-info">
+        <div class="info-box">
+            <div class="valor" id="ganhoBrutoDisplay">R$ 0,00</div>
+            <div class="rotulo">💰 Bruto</div>
+        </div>
+        <div class="info-box destaque">
+            <div class="valor" id="ganhoLiquidoDisplay">R$ 0,00</div>
+            <div class="rotulo">✅ Líquido</div>
+        </div>
+        <div class="info-box destaque2">
+            <div class="valor" id="mediaPorCorrida">R$ 0,00</div>
+            <div class="rotulo">📈 Média</div>
+        </div>
+    </div>
+
+    <!-- ÁREA PARA ADICIONAR COM VALOR -->
+    <div class="area-add">
+        <input type="number" id="valorCorridaInput" placeholder="R$ 0,00" step="0.01" min="0.01">
+        <button id="btnAdicionar">➕ Add</button>
+    </div>
+
+    <!-- BOTÕES SECUNDÁRIOS -->
+    <div class="botoes-sec">
+        <button class="btn-undo" id="btnDesfazer">↩ Desfazer</button>
+        <button class="btn-reset" id="btnResetar">⟲ Zerar tudo</button>
+    </div>
+
+    <!-- META -->
+    <div class="meta-box">
+        <div class="meta-titulo">🎯 META LÍQUIDA DO DIA</div>
+        <div class="meta-valor" id="metaDisplay">R$ 150,00</div>
+        <div class="detalhe" id="statusMeta">▶️ Faltam R$ 150,00</div>
+    </div>
+
+    <!-- ESTIMATIVA -->
+    <div class="aviso" id="estimativaNecessaria">
+        ⚡ Para atingir R$ 150 líquido até 19h, cada corrida precisa render em média <strong id="valorMedioNecessario">R$ 0,00</strong>
+    </div>
+    <div class="fixo-bottom">
+        🕒 12:00 → 19:00 (7h) • Custo médio de <span id="custoPorCorridaDisplay">R$ 2,80</span> por corrida (combustível + manutenção)
+    </div>
+</div>
+
+<script>
+(function() {
+    // ---- CONFIG ----
+    const META_LIQUIDA = 150;
+    const HORA_INICIO = 12;
+    const HORA_FIM = 19;
+    const CUSTO_POR_CORRIDA = 2.80;  // custo fixo por corrida
+
+    // ---- ESTADO ----
+    let corridas = [];  // array com os valores brutos de cada corrida
+    let totalCorridas = 0;
+    let totalBruto = 0;
+    let totalLiquido = 0;
+
+    // ---- DOM ----
+    const contadorEl = document.getElementById('contadorDisplay');
+    const ganhoBrutoEl = document.getElementById('ganhoBrutoDisplay');
+    const ganhoLiquidoEl = document.getElementById('ganhoLiquidoDisplay');
+    const mediaPorCorridaEl = document.getElementById('mediaPorCorrida');
+    const metaDisplayEl = document.getElementById('metaDisplay');
+    const statusMetaEl = document.getElementById('statusMeta');
+    const valorMedioNecessarioEl = document.getElementById('valorMedioNecessario');
+    const estimativaEl = document.getElementById('estimativaNecessaria');
+    const inputValor = document.getElementById('valorCorridaInput');
+    const custoDisplay = document.getElementById('custoPorCorridaDisplay');
+
+    // ---- FUNÇÕES ----
+    function calcularTotais() {
+        totalBruto = corridas.reduce((acc, val) => acc + val, 0);
+        totalLiquido = totalBruto - (corridas.length * CUSTO_POR_CORRIDA);
+        totalCorridas = corridas.length;
+    }
+
+    function atualizarInterface() {
+        calcularTotais();
+
+        // Contador
+        contadorEl.textContent = totalCorridas;
+
+        // Ganhos
+        ganhoBrutoEl.textContent = `R$ ${totalBruto.toFixed(2)}`;
+        ganhoLiquidoEl.textContent = `R$ ${totalLiquido.toFixed(2)}`;
+
+        // Média
+        const media = totalCorridas > 0 ? totalLiquido / totalCorridas : 0;
+        mediaPorCorridaEl.textContent = `R$ ${media.toFixed(2)}`;
+
+        // Meta
+        metaDisplayEl.textContent = `R$ ${META_LIQUIDA.toFixed(2)}`;
+        const falta = Math.max(0, META_LIQUIDA - totalLiquido);
+        if (totalLiquido >= META_LIQUIDA) {
+            statusMetaEl.innerHTML = `🎉 META ATINGIDA! Líquido: R$ ${totalLiquido.toFixed(2)}`;
+        } else {
+            statusMetaEl.innerHTML = `▶️ Faltam R$ ${falta.toFixed(2)} para atingir a meta`;
+        }
+
+        // Estimativa de quanto precisa por corrida
+        const horaAtual = new Date().getHours() + new Date().getMinutes() / 60;
+        let horasRestantes = Math.max(0, HORA_FIM - horaAtual);
+
+        let valorNecessario = 0;
+        if (totalLiquido < META_LIQUIDA && horasRestantes > 0) {
+            // estimativa de corridas restantes com base no ritmo
+            let corridasPorHora = 3; // padrão
+            if (totalCorridas > 0 && horaAtual > HORA_INICIO) {
+                const horasTrabalhadas = Math.max(0.1, horaAtual - HORA_INICIO);
+                corridasPorHora = totalCorridas / horasTrabalhadas;
+            }
+            corridasPorHora = Math.min(6, Math.max(1.5, corridasPorHora));
+            const estimativaCorridas = Math.round(horasRestantes * corridasPorHora);
+            const totalEstimado = totalCorridas + estimativaCorridas;
+
+            if (totalEstimado > 0) {
+                // (bruto_medio - custo) * total >= META
+                const brutoNecessario = (META_LIQUIDA / totalEstimado) + CUSTO_POR_CORRIDA;
+                valorNecessario = Math.max(0, brutoNecessario);
+            }
+        }
+
+        if (totalLiquido >= META_LIQUIDA) {
+            valorMedioNecessarioEl.textContent = '✅ Meta atingida!';
+            estimativaEl.innerHTML = `🏁 Meta líquida de R$ ${META_LIQUIDA.toFixed(2)} já foi alcançada!`;
+        } else if (horasRestantes <= 0) {
+            valorMedioNecessarioEl.textContent = '⏰ Horário encerrado';
+            estimativaEl.innerHTML = `🕒 Período encerrado. Meta não atingida.`;
+        } else {
+            valorMedioNecessarioEl.textContent = `R$ ${valorNecessario.toFixed(2)}`;
+            estimativaEl.innerHTML = `⏳ Restam ${horasRestantes.toFixed(1)}h • Para bater a meta, cada corrida deve render em média <strong>R$ ${valorNecessario.toFixed(2)}</strong> (bruto)`;
+        }
+
+        // Salva no localStorage
+        localStorage.setItem('corridasUber', JSON.stringify(corridas));
+        custoDisplay.textContent = `R$ ${CUSTO_POR_CORRIDA.toFixed(2)}`;
+    }
+
+    // ---- AÇÕES ----
+    function adicionarCorrida() {
+        const val = parseFloat(inputValor.value.replace(',', '.'));
+        if (isNaN(val) || val <= 0) {
+            alert('Digite um valor válido para a corrida (ex: 8.50)');
+            inputValor.focus();
+            return;
+        }
+        corridas.push(val);
+        inputValor.value = '';
+        inputValor.focus();
+        atualizarInterface();
+    }
+
+    function desfazerUltima() {
+        if (corridas.length === 0) return;
+        corridas.pop();
+        atualizarInterface();
+    }
+
+    function resetarTudo() {
+        if (corridas.length === 0) return;
+        if (confirm('Zerar todas as corridas e recomeçar o dia?')) {
+            corridas = [];
+            atualizarInterface();
+        }
+    }
+
+    // ---- ENTER NO INPUT ----
+    inputValor.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            adicionarCorrida();
+        }
+    });
+
+    // ---- INICIALIZAÇÃO ----
+    function init() {
+        // Carrega do localStorage
+        const saved = localStorage.getItem('corridasUber');
+        if (saved) {
+            try {
+                const parsed = JSON.parse(saved);
+                if (Array.isArray(parsed) && parsed.every(v => typeof v === 'number' && v > 0)) {
+                    corridas = parsed;
+                }
+            } catch(e) {}
+        }
+
+        atualizarInterface();
+
+        // Eventos
+        document.getElementById('btnAdicionar').addEventListener('click', adicionarCorrida);
+        document.getElementById('btnDesfazer').addEventListener('click', desfazerUltima);
+        document.getElementById('btnResetar').addEventListener('click', resetarTudo);
+
+        // Atualiza a cada 3 min (horas restantes)
+        setInterval(atualizarInterface, 180000);
+    }
+
+    window.addEventListener('DOMContentLoaded', init);
+})();
+</script>
+
+</body>
+</html>
